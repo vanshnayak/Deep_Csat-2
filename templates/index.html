@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSAT · home dashboard</title>
+  <!-- fonts + icons (lightweight) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- bootstrap grid only -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f4f7fd;
+      color: #1e293b;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ===== SIDEBAR — clean & minimal with emoji ===== */
+    .sidebar {
+      width: 200px;
+      background: white;
+      border-right: 1px solid #e6edf4;
+      padding: 2rem 1rem;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.02);
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 2rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: #0f172a;
+      color: white;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .logo-text {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.7rem 0.8rem;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #475569;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: 0.15s ease;
+      margin-bottom: 2px;
+    }
+
+    .sidebar a i {
+      width: 20px;
+      color: #64748b;
+      font-size: 1rem;
+    }
+    
+    /* emoji styling - keep original emoji */
+    .sidebar a .emoji {
+      width: 20px;
+      font-size: 1.1rem;
+      display: inline-block;
+    }
+
+    .sidebar a:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .sidebar a.active {
+      background: #e8efff;
+      color: #2563eb;
+      font-weight: 600;
+    }
+    .sidebar a.active i {
+      color: #2563eb;
+    }
+    .sidebar a.active .emoji {
+      opacity: 1;
+    }
+
+    /* ===== MAIN PANEL ===== */
+    .content {
+      flex: 1;
+      padding: 2.2rem 2.5rem;
+      max-width: calc(100% - 200px);
+    }
+
+    .page-header {
+      margin-bottom: 2rem;
+    }
+    .page-header h2 {
+      font-weight: 700;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      margin-bottom: 0.25rem;
+    }
+    .page-header .bread {
+      color: #64748b;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .page-header .bread i {
+      font-size: 0.7rem;
+      color: #2563eb;
+    }
+
+    /* ===== STAT CARDS — soft, border-only ===== */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 20px;
+      padding: 1.4rem 1.2rem;
+      border: 1px solid #eef2f8;
+      box-shadow: 0 4px 12px -4px rgba(0,34,64,0.04);
+      transition: 0.2s ease;
+    }
+    .stat-card:hover {
+      border-color: #cbd5e1;
+      transform: translateY(-2px);
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 0.5rem;
+    }
+    .stat-label i {
+      color: #2563eb;
+      font-size: 0.65rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      font-family: 'Inter', monospace;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    /* ===== FILTER BAR — minimal ===== */
+    .filter-card {
+      background: white;
+      border-radius: 24px;
+      padding: 1.5rem 1.5rem 1.2rem 1.5rem;
+      border: 1px solid #eef2f8;
+      margin-bottom: 1.5rem;
+    }
+
+    .filter-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #2563eb;
+      background: #eef4ff;
+      display: inline-block;
+      padding: 0.2rem 1rem;
+      border-radius: 30px;
+      margin-bottom: 1.2rem;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .filter-field label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.3px;
+    }
+
+    .filter-field input,
+    .filter-field select {
+      background: #ffffff;
+      border: 1px solid #dde3ea;
+      border-radius: 12px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.85rem;
+      color: #1e293b;
+      font-family: 'Inter', sans-serif;
+      transition: 0.15s;
+      width: 100%;
+    }
+    .filter-field input:focus,
+    .filter-field select:focus {
+      border-color: #2563eb;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.08);
+    }
+    .filter-field input::placeholder {
+      color: #a0b3c9;
+      font-size: 0.8rem;
+    }
+
+    /* ===== TABLE CARD ===== */
+    .table-card {
+      background: white;
+      border-radius: 24px;
+      padding: 1.5rem 1.5rem 1.2rem 1.5rem;
+      border: 1px solid #eef2f8;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.4rem;
+    }
+    .table-header h5 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .result-badge {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.25rem 1rem;
+      border-radius: 30px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: #64748b;
+      padding: 0.8rem 0.5rem 0.8rem 0;
+      border-bottom: 1px solid #e9edf2;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #f1f5f9;
+      transition: 0.1s;
+    }
+    tbody tr:hover {
+      background: #fafcff;
+    }
+    tbody td {
+      padding: 0.9rem 0.5rem 0.9rem 0;
+      font-size: 0.85rem;
+      color: #1e293b;
+    }
+
+    .order-id {
+      font-family: 'Inter', monospace;
+      font-weight: 500;
+      color: #64748b;
+      font-size: 0.8rem;
+    }
+
+    .csat-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+    .csat-5 { background: #e6f7ed; color: #0b6b42; }
+    .csat-4 { background: #e6f0ff; color: #1e4f9e; }
+    .csat-3 { background: #fff3d4; color: #a16207; }
+    .csat-2 { background: #ffead4; color: #b6580b; }
+    .csat-1 { background: #fee9e7; color: #b81212; }
+
+    .price-tag {
+      font-family: 'Inter', monospace;
+      font-weight: 500;
+      color: #0f172a;
+    }
+
+    .details-btn {
+      background: white;
+      border: 1px solid #d0d9e6;
+      border-radius: 30px;
+      padding: 0.35rem 1rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: #334155;
+      transition: 0.15s;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .details-btn:hover {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: white;
+    }
+
+    /* ===== PAGINATION ===== */
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 1.5rem;
+    }
+    .page-btn {
+      background: white;
+      border: 1px solid #dde3ea;
+      border-radius: 30px;
+      padding: 0.4rem 1.2rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #1e293b;
+      transition: 0.15s;
+    }
+    .page-btn:hover:not(:disabled) {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: white;
+    }
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .page-indicator {
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-content {
+      border-radius: 28px !important;
+      border: 1px solid #eef2f8 !important;
+      box-shadow: 0 20px 30px -12px rgba(0,0,0,0.15) !important;
+    }
+    .modal-header {
+      border-bottom: 1px solid #eef2f8 !important;
+      padding: 1.2rem 1.5rem !important;
+    }
+    .modal-header h5 {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .modal-body {
+      padding: 1.2rem 1.5rem !important;
+    }
+    .modal-detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.85rem;
+    }
+    .modal-key {
+      color: #64748b;
+      font-weight: 500;
+    }
+    .modal-val {
+      font-weight: 600;
+      color: #0f172a;
+      text-align: right;
+      max-width: 60%;
+    }
+    .btn-close { filter: none !important; opacity: 0.6; }
+
+    /* ===== LOADING / EMPTY ===== */
+    .loading-row td {
+      text-align: center;
+      padding: 3rem;
+    }
+    .spinner-mini {
+      display: inline-block;
+      width: 24px; height: 24px;
+      border: 2px solid #e2e8f0;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR — clean with original emoji (fixed) -->
+<div class="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">📊</div>
+    <span class="logo-text">CSAT Pro</span>
+  </div>
+  <a href="/" class="active">
+    <span class="emoji">🏠</span>
+    <span>Home</span>
+  </a>
+  <a href="/ann">
+    <span class="emoji">🧠</span>
+    <span>ANN Prediction</span>
+  </a>
+  <a href="/analytics">
+    <span class="emoji">📈</span>
+    <span>Analytics</span>
+  </a>
+  <a href="/about">
+    <span class="emoji">ℹ️</span>
+    <span>About</span>
+  </a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+  <div class="page-header">
+    <div class="bread">
+      <i class="fa-regular fa-sparkles"></i>  overview / customer satisfaction
+    </div>
+    <h2>CSAT explorer</h2>
+  </div>
+
+  <!-- STAT CARDS (4) -->
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-label"><i class="fa-regular fa-database"></i> total records</div>
+      <div class="stat-value" id="statTotal">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><i class="fa-regular fa-star"></i> avg csat</div>
+      <div class="stat-value" id="statAvg">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><i class="fa-regular fa-tag"></i> avg price</div>
+      <div class="stat-value" id="statPrice">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><i class="fa-regular fa-file"></i> page</div>
+      <div class="stat-value" id="statPage">1</div>
+    </div>
+  </div>
+
+  <!-- FILTER CARD (compact) -->
+  <div class="filter-card">
+    <div class="filter-title">
+      <i class="fa-regular fa-sliders"></i> filter data
+    </div>
+    <div class="filter-grid">
+      <div class="filter-field">
+        <label>Channel</label>
+        <select id="channel">
+          <option value="">All channels</option>
+          {% for c in channels %}
+          <option value="{{c}}">{{c}}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>Category</label>
+        <select id="category">
+          <option value="">All categories</option>
+          {% for c in categories %}
+          <option value="{{c}}">{{c}}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>City</label>
+        <input type="text" id="city" list="cityList" placeholder="Any city">
+        <datalist id="cityList">
+          {% for city in cities %}<option value="{{city}}">{% endfor %}
+        </datalist>
+      </div>
+      <div class="filter-field">
+        <label>Product</label>
+        <select id="product">
+          <option value="">All products</option>
+          {% for p in products %}
+          <option value="{{p}}">{{p}}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>Shift</label>
+        <select id="shift">
+          <option value="">All shifts</option>
+          {% for s in shifts %}
+          <option value="{{s}}">{{s}}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>Min price</label>
+        <input type="number" id="min_price" placeholder="₹ min">
+      </div>
+      <div class="filter-field">
+        <label>Max price</label>
+        <input type="number" id="max_price" placeholder="₹ max">
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE CARD -->
+  <div class="table-card">
+    <div class="table-header">
+      <h5><i class="fa-regular fa-table" style="color:#2563eb;"></i> filtered dataset</h5>
+      <span class="result-badge" id="resultBadge">loading...</span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>City</th>
+          <th>Product</th>
+          <th>Item price</th>
+          <th>CSAT</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr class="loading-row"><td colspan="6"><div class="spinner-mini"></div> loading records</td></tr>
+      </tbody>
+    </table>
+
+    <div class="pagination-bar">
+      <button class="page-btn" id="prevBtn" onclick="prevPage()" disabled><i class="fa-regular fa-chevron-left"></i> Prev</button>
+      <span class="page-indicator">Page <span id="pageNum">1</span></span>
+      <button class="page-btn" id="nextBtn" onclick="nextPage()">Next <i class="fa-regular fa-chevron-right"></i></button>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal fade" id="detailModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5><i class="fa-regular fa-id-card" style="color:#2563eb; margin-right:8px;"></i> order details</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  let page = 1;
+  let allData = [];
+
+  function loadData() {
+    const channel    = document.getElementById("channel").value;
+    const category   = document.getElementById("category").value;
+    const city       = document.getElementById("city").value;
+    const product    = document.getElementById("product").value;
+    const shift      = document.getElementById("shift").value;
+    const min_price  = document.getElementById("min_price").value;
+    const max_price  = document.getElementById("max_price").value;
+
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = `<tr class="loading-row"><td colspan="6"><div class="spinner-mini"></div> loading records</td></tr>`;
+
+    fetch(`/filter_data?channel=${channel}&category=${category}&city=${city}&product=${product}&shift=${shift}&min_price=${min_price}&max_price=${max_price}&page=${page}`)
+      .then(res => res.json())
+      .then(res => {
+        allData = res.data || [];
+        tbody.innerHTML = "";
+
+        if (!allData.length) {
+          tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fa-regular fa-magnifying-glass"></i><div>No matching records</div></div></td></tr>`;
+          document.getElementById("resultBadge").textContent = "0 records";
+          return;
+        }
+
+        const scores = allData.map(r => parseFloat(r["CSAT Score"])).filter(v => !isNaN(v));
+        const prices = allData.map(r => parseFloat(r["Item_price"])).filter(v => !isNaN(v));
+        const avgScore = scores.length ? (scores.reduce((a,b) => a+b, 0) / scores.length).toFixed(1) : "—";
+        const avgPrice = prices.length ? "₹" + Math.round(prices.reduce((a,b) => a+b, 0) / prices.length) : "—";
+
+        document.getElementById("statTotal").textContent = res.total || allData.length;
+        document.getElementById("statAvg").textContent   = avgScore;
+        document.getElementById("statPrice").textContent = avgPrice;
+        document.getElementById("statPage").textContent  = page;
+        document.getElementById("resultBadge").textContent = `${allData.length} records`;
+
+        allData.forEach((row, i) => {
+          const csat = row["CSAT Score"];
+          const csatClass = `csat-${Math.min(5, Math.max(1, Math.round(csat)))}`;
+          const tr = document.createElement("tr");
+          tr.style.animation = `fadeSlideIn 0.3s ease ${i*0.02}s both`;
+          tr.innerHTML = `
+            <td><span class="order-id">#${row.Order_id}</span></td>
+            <td>${row.Customer_City || "—"}</td>
+            <td>${row.Product_category || "—"}</td>
+            <td><span class="price-tag">₹${row.Item_price}</span></td>
+            <td><span class="csat-pill ${csatClass}">${csat}</span></td>
+            <td><button class="details-btn" onclick="showDetails(${i})"><i class="fa-regular fa-eye"></i> view</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        document.getElementById("prevBtn").disabled = page <= 1;
+        document.getElementById("pageNum").textContent = page;
+      })
+      .catch(() => {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fa-regular fa-triangle-exclamation"></i><div>Failed to load</div></div></td></tr>`;
+      });
+  }
+
+  function showDetails(index) {
+    const row = allData[index];
+    let html = "";
+    for (let key in row) {
+      html += `<div class="modal-detail-row"><span class="modal-key">${key.replace(/_/g,' ')}</span><span class="modal-val">${row[key] ?? "—"}</span></div>`;
+    }
+    document.getElementById("modalBody").innerHTML = html;
+    new bootstrap.Modal(document.getElementById("detailModal")).show();
+  }
+
+  function nextPage() { page++; loadData(); }
+  function prevPage() { if (page > 1) { page--; loadData(); } }
+
+  document.querySelectorAll("select, input").forEach(el => {
+    el.addEventListener("change", () => { page = 1; loadData(); });
+  });
+  document.getElementById("city").addEventListener("input", () => { page = 1; loadData(); });
+
+  window.onload = loadData;
+</script>
+</body>
+</html>

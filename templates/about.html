@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About · CSAT Pro</title>
+  <!-- fonts + icons (lightweight) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- bootstrap grid only -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f4f7fd;
+      color: #1e293b;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ===== SIDEBAR — clean & minimal with emoji ===== */
+    .sidebar {
+      width: 200px;
+      background: white;
+      border-right: 1px solid #e6edf4;
+      padding: 2rem 1rem;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.02);
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 2rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: #0f172a;
+      color: white;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .logo-text {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.7rem 0.8rem;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #475569;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: 0.15s ease;
+      margin-bottom: 2px;
+    }
+
+    .sidebar a .emoji {
+      font-size: 1.1rem;
+      width: 20px;
+      display: inline-block;
+    }
+
+    .sidebar a:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .sidebar a.active {
+      background: #e8efff;
+      color: #2563eb;
+      font-weight: 600;
+    }
+    .sidebar a.active .emoji {
+      opacity: 1;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .content {
+      flex: 1;
+      padding: 2.2rem 2.5rem;
+      max-width: calc(100% - 200px);
+    }
+
+    .page-header {
+      margin-bottom: 2rem;
+    }
+    .page-header h2 {
+      font-weight: 700;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      margin-bottom: 0.25rem;
+    }
+    .page-header .bread {
+      color: #64748b;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .page-header .bread i {
+      font-size: 0.7rem;
+      color: #2563eb;
+    }
+
+    /* ===== HERO BANNER ===== */
+    .hero-banner {
+      background: white;
+      border-radius: 24px;
+      padding: 1.8rem 2rem;
+      border: 1px solid #eef2f8;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 12px -4px rgba(0,34,64,0.04);
+    }
+    .hero-icon-wrap {
+      width: 56px;
+      height: 56px;
+      background: #eef4ff;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+    .hero-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.25rem;
+    }
+    .hero-sub {
+      font-size: 0.9rem;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    /* ===== STAT PILLS ===== */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-pill {
+      background: white;
+      border: 1px solid #eef2f8;
+      border-radius: 18px;
+      padding: 1.2rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: 0.2s;
+    }
+    .stat-pill:hover {
+      border-color: #cbd5e1;
+    }
+    .pill-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: #2563eb;
+    }
+    .pill-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: 'Inter', monospace;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+    .pill-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.3px;
+    }
+
+    /* ===== INFO CARDS ===== */
+    .info-card {
+      background: white;
+      border: 1px solid #eef2f8;
+      border-radius: 22px;
+      padding: 1.4rem 1.8rem 1.6rem;
+      margin-bottom: 1rem;
+      transition: 0.2s;
+      box-shadow: 0 4px 10px -4px rgba(0,0,0,0.02);
+    }
+    .info-card:hover {
+      border-color: #d0d9e6;
+    }
+
+    .card-icon-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1rem;
+    }
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: #2563eb;
+    }
+    .card-label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .info-card p {
+      font-size: 0.9rem;
+      color: #475569;
+      line-height: 1.6;
+      margin-bottom: 0.8rem;
+    }
+
+    /* ===== TECH GRID ===== */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-top: 0.8rem;
+    }
+    .tech-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0.6rem 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #1e293b;
+    }
+    .tech-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 4px;
+      background: #2563eb;
+    }
+
+    /* ===== FEATURE LIST ===== */
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .feature-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 0.7rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: #334155;
+    }
+    .feature-item i {
+      color: #10b981;
+      font-size: 0.8rem;
+      width: 16px;
+    }
+
+    /* ===== HIGHLIGHT BOX ===== */
+    .highlight-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: #475569;
+      margin-top: 0.8rem;
+    }
+    .highlight-box i {
+      color: #2563eb;
+      font-size: 0.9rem;
+    }
+    .highlight-box b {
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    /* micro animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-banner, .stat-pill, .info-card {
+      animation: fadeIn 0.4s ease both;
+    }
+    .stat-pill:nth-child(2) { animation-delay: 0.05s; }
+    .stat-pill:nth-child(3) { animation-delay: 0.1s; }
+    .info-card:nth-child(1) { animation-delay: 0.15s; }
+    .info-card:nth-child(2) { animation-delay: 0.2s; }
+    .info-card:nth-child(3) { animation-delay: 0.25s; }
+    .info-card:nth-child(4) { animation-delay: 0.3s; }
+    .info-card:nth-child(5) { animation-delay: 0.35s; }
+    .info-card:nth-child(6) { animation-delay: 0.4s; }
+    .info-card:nth-child(7) { animation-delay: 0.45s; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR – with emoji like previous code -->
+<div class="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">📊</div>
+    <span class="logo-text">CSAT Pro</span>
+  </div>
+  <a href="/">
+    <span class="emoji">🏠</span>
+    <span>Home</span>
+  </a>
+  <a href="/ann">
+    <span class="emoji">🧠</span>
+    <span>ANN Prediction</span>
+  </a>
+  <a href="/analytics">
+    <span class="emoji">📈</span>
+    <span>Analytics</span>
+  </a>
+  <a href="/about" class="active">
+    <span class="emoji">ℹ️</span>
+    <span>About</span>
+  </a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+  <div class="page-header">
+    <div class="bread">
+      <i class="fa-regular fa-sparkles"></i>  project / overview
+    </div>
+    <h2>About this project</h2>
+  </div>
+
+  <!-- HERO BANNER -->
+  <div class="hero-banner">
+    <div class="hero-icon-wrap">🧠</div>
+    <div>
+      <div class="hero-title">Deep Learning Based Customer Satisfaction Prediction System</div>
+      <div class="hero-sub">An AI-powered platform that analyzes customer support interactions and predicts CSAT scores using an Artificial Neural Network — helping organizations understand and improve customer experience.</div>
+    </div>
+  </div>
+
+  <!-- STAT PILLS (lite version) -->
+  <div class="stat-row">
+    <div class="stat-pill">
+      <div class="pill-icon"><i class="fa-regular fa-database"></i></div>
+      <div>
+        <div class="pill-val">85K+</div>
+        <div class="pill-label">interactions</div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <div class="pill-icon"><i class="fa-regular fa-layer-group"></i></div>
+      <div>
+        <div class="pill-val">6</div>
+        <div class="pill-label">features</div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <div class="pill-icon"><i class="fa-regular fa-microchip"></i></div>
+      <div>
+        <div class="pill-val">ANN</div>
+        <div class="pill-label">neural net</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OBJECTIVE -->
+  <div class="info-card">
+    <div class="card-icon-label">
+      <div class="card-icon"><i class="fa-regular fa-bullseye"></i></div>
+      <div class="card-label">Project Objective</div>
+    </div>
+    <p>The main objective of this project is to analyze customer support data and predict customer satisfaction (CSAT) scores using an Artificial Neural Network (ANN). This helps organizations understand customer experience and improve service quality.</p>
+  </div>
+
+  <!-- DATASET -->
+  <div class="info-card">
+    <div class="card-icon-label">
+      <div class="card-icon"><i class="fa-regular fa-table"></i></div>
+      <div class="card-label">Dataset Description</div>
+    </div>
+    <p>The dataset contains customer support interactions from an e-commerce platform, including features such as communication channel, product category, customer city, agent shift, and item price.</p>
+    <div class="highlight-box">
+      <i class="fa-regular fa-circle-info"></i>
+      Total Records: <b>85,000+ customer interactions</b> collected from real e-commerce support data
+    </div>
+  </div>
+
+  <!-- TECHNOLOGIES -->
+  <div class="info-card">
+    <div class="card-icon-label">
+      <div class="card-icon"><i class="fa-regular fa-code"></i></div>
+      <div class="card-label">Technologies Used</div>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-item"><span class="tech-dot" style="background:#2563eb"></span>Python</div>
+      <div class="tech-item"><span class="tech-dot" style="background:#10b981"></span>Flask</div>
+      <div class="tech-item"><span class="tech-dot" style="background:#f59e0b"></span>Pandas</div>
+      <div class="tech-item"><span class="tech-dot" style="background:#ef4444"></span>TensorFlow</div>
+      <div class="tech-item"><span class="tech-dot" style="background:#8b5cf6"></span>Bootstrap</div>
+      <div class="tech-item"><span class="tech-dot" style="background:#06b6d4"></span>Chart.js</div>
+    </div>
+  </div>
+
+  <!-- ML MODEL -->
+  <div class="info-card">
+    <div class="card-icon-label">
+      <div class="card-icon"><i class="fa-regular fa-brain"></i></div>
+      <div class="card-label">Machine Learning Model</div>
+    </div>
+    <p>An Artificial Neural Network (ANN) model was trained to predict CSAT scores based on customer interaction features. The model uses multiple input features including channel name, product category, customer city, agent shift, and item price — learning complex non-linear patterns to deliver accurate predictions.</p>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="info-card">
+    <div class="card-icon-label">
+      <div class="card-icon"><i class="fa-regular fa-star"></i></div>
+      <div class="card-label">System Features</div>
+    </div>
+    <div class="feature-list">
+      <div class="feature-item"><i class="fa-regular fa-check-circle"></i> Customer dataset filtering and exploration with pagination</div>
+      <div class="feature-item"><i class="fa-regular fa-check-circle"></i> AI-based CSAT score prediction using trained ANN model</div>
+      <div class="feature-item"><i class="fa-regular fa-check-circle"></i> Interactive analytics dashboard with visual charts</div>
+      <div class="feature-item"><i class="fa-regular fa-check-circle"></i> Visualization of satisfaction trends across cities and products</div>
+    </div>
+  </div>
+
+  <!-- CONCLUSION -->
+  <div class="info-card">
+    <div class="card-icon-label">
+      <div class="card-icon"><i class="fa-regular fa-flag"></i></div>
+      <div class="card-label">Conclusion</div>
+    </div>
+    <p>This system demonstrates how Artificial Intelligence and Deep Learning can help businesses analyze customer feedback and predict satisfaction levels. The dashboard provides insights that support decision-making and improve overall customer service quality across channels and product categories.</p>
+  </div>
+
+</div>
+
+<!-- bootstrap JS for modal etc (optional but kept) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

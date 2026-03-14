@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANN · csat forecaster</title>
+  <!-- fonts + icons (lightweight) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- bootstrap grid only (optional but kept for layout) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f4f7fd;
+      color: #1e293b;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ===== SIDEBAR — clean & minimal with emoji ===== */
+    .sidebar {
+      width: 200px;
+      background: white;
+      border-right: 1px solid #e6edf4;
+      padding: 2rem 1rem;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.02);
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 2rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: #0f172a;
+      color: white;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .logo-text {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.7rem 0.8rem;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #475569;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: 0.15s ease;
+      margin-bottom: 2px;
+    }
+
+    .sidebar a .emoji {
+      width: 20px;
+      font-size: 1.1rem;
+      display: inline-block;
+    }
+
+    .sidebar a:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .sidebar a.active {
+      background: #e8efff;
+      color: #2563eb;
+      font-weight: 600;
+    }
+    .sidebar a.active .emoji {
+      opacity: 1;
+    }
+
+    /* ===== MAIN PANEL ===== */
+    .content {
+      flex: 1;
+      padding: 2.2rem 2.5rem;
+      max-width: calc(100% - 200px);
+    }
+
+    /* header */
+    .page-header {
+      margin-bottom: 2rem;
+    }
+    .page-header h2 {
+      font-weight: 700;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      margin-bottom: 0.25rem;
+    }
+    .page-header .bread {
+      color: #64748b;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .page-header .bread i {
+      font-size: 0.7rem;
+      color: #2563eb;
+    }
+
+    /* main card — soft, border only */
+    .prediction-card {
+      background: white;
+      border-radius: 28px;
+      padding: 2.2rem 2.2rem 2.5rem;
+      border: 1px solid #eef2f8;
+      box-shadow: 0 8px 24px -8px rgba(0,34,64,0.08);
+    }
+
+    .section-mini-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.8rem;
+    }
+    .section-mini-title span {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #2563eb;
+      background: #eef4ff;
+      padding: 0.25rem 1rem;
+      border-radius: 30px;
+    }
+    .section-mini-title i {
+      color: #2563eb;
+      font-size: 0.9rem;
+    }
+
+    /* form grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.2rem 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .input-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .input-field label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .input-field label i {
+      font-size: 0.7rem;
+      width: 16px;
+      color: #2563eb;
+    }
+
+    .input-field input,
+    .input-field select {
+      background: #ffffff;
+      border: 1px solid #dde3ea;
+      border-radius: 14px;
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      color: #1e293b;
+      font-family: 'Inter', sans-serif;
+      transition: 0.15s ease;
+      width: 100%;
+    }
+
+    .input-field input:focus,
+    .input-field select:focus {
+      border-color: #2563eb;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+
+    .input-field input::placeholder {
+      color: #a0b3c9;
+      font-size: 0.85rem;
+    }
+
+    /* datalist + custom arrow */
+    input[list]::-webkit-calendar-picker-indicator {
+      opacity: 0.4;
+    }
+
+    /* button */
+    .predict-button {
+      background: #0f172a;
+      color: white;
+      border: none;
+      padding: 0.9rem 2.2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      border: 1px solid #1e2b3c;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .predict-button:hover {
+      background: #1e293b;
+      transform: scale(1.02) translateY(-2px);
+      box-shadow: 0 12px 24px -12px rgba(15,23,42,0.3);
+    }
+
+    .predict-button i {
+      font-size: 0.9rem;
+    }
+
+    /* result block — modern chip */
+    .result-chip {
+      margin-top: 2.2rem;
+      padding: 1.5rem 1.8rem;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      border: 1px solid transparent;
+      background: #f8fafd;
+      transition: 0.2s;
+    }
+
+    .result-chip.good {
+      background: #edfbf5;
+      border-color: #b2e6d0;
+    }
+    .result-chip.mid {
+      background: #fff7e5;
+      border-color: #ffe0a5;
+    }
+    .result-chip.bad {
+      background: #fef0f0;
+      border-color: #fecaca;
+    }
+
+    .chip-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .good .chip-icon { background: #d1fae5; color: #059669; }
+    .mid  .chip-icon { background: #fef3c7; color: #d97706; }
+    .bad  .chip-icon { background: #fee2e2; color: #b91c1c; }
+
+    .chip-content {
+      flex: 1;
+    }
+    .chip-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #475569;
+      margin-bottom: 2px;
+    }
+    .chip-value {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.1;
+      font-family: 'Inter', monospace;
+    }
+    .good .chip-value { color: #047857; }
+    .mid  .chip-value { color: #b45309; }
+    .bad  .chip-value { color: #b91c1c; }
+
+    .chip-desc {
+      font-size: 0.8rem;
+      color: #334155;
+      margin-top: 4px;
+    }
+
+    /* divider */
+    .divider-light {
+      height: 1px;
+      background: #e9edf2;
+      margin: 1.8rem 0 1.5rem;
+    }
+
+    /* small tweaks */
+    .fa-regular, .fa-solid, .fa-light { pointer-events: none; }
+    .datalist-hint { font-size: 0.7rem; color: #94a3b8; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR — ultra clean with emoji -->
+<div class="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">📊</div>
+    <span class="logo-text">CSAT Pro</span>
+  </div>
+  <a href="/">
+    <span class="emoji">🏠</span>
+    <span>Home</span>
+  </a>
+  <a href="/ann" class="active">
+    <span class="emoji">🧠</span>
+    <span>ANN Prediction</span>
+  </a>
+  <a href="/analytics">
+    <span class="emoji">📈</span>
+    <span>Analytics</span>
+  </a>
+  <a href="/about">
+    <span class="emoji">ℹ️</span>
+    <span>About</span>
+  </a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+  <div class="page-header">
+    <div class="bread">
+      <i class="fa-regular fa-sparkles"></i>  intelligence / neural prediction
+    </div>
+    <h2>ANN · CSAT forecaster</h2>
+  </div>
+
+  <div class="prediction-card">
+
+    <!-- mini section label -->
+    <div class="section-mini-title">
+      <i class="fa-regular fa-sliders"></i>
+      <span>customer parameters</span>
+    </div>
+
+    <!-- PREDICTION FORM (POST) -->
+    <form method="POST" action="/predict">
+
+      <div class="form-grid">
+        <!-- channel -->
+        <div class="input-field">
+          <label><i class="fa-regular fa-tower-broadcast"></i> Channel</label>
+          <select name="channel" class="form-select" style="background:white;">
+            {% for c in channels %}
+            <option value="{{c}}">{{c}}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- category (original categories) -->
+        <div class="input-field">
+          <label><i class="fa-regular fa-tag"></i> Category</label>
+          <select name="category" class="form-select">
+            {% for c in categories %}
+            <option value="{{c}}">{{c}}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- city with datalist -->
+        <div class="input-field">
+          <label><i class="fa-regular fa-location-dot"></i> City</label>
+          <input type="text" name="city" list="cityList" placeholder="e.g. Austin" required>
+          <datalist id="cityList">
+            {% for city in cities %}
+            <option value="{{city}}">
+            {% endfor %}
+          </datalist>
+        </div>
+
+        <!-- product category -->
+        <div class="input-field">
+          <label><i class="fa-regular fa-cube"></i> Product</label>
+          <input type="text" name="product" list="productList" placeholder="Product name" required>
+          <datalist id="productList">
+            {% for p in products %}
+            <option value="{{p}}">
+            {% endfor %}
+          </datalist>
+        </div>
+
+        <!-- agent shift -->
+        <div class="input-field">
+          <label><i class="fa-regular fa-clock"></i> Shift</label>
+          <select name="shift" class="form-select">
+            {% for s in shifts %}
+            <option value="{{s}}">{{s}}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- price -->
+        <div class="input-field">
+          <label><i class="fa-regular fa-coin"></i> Item price ($)</label>
+          <input type="number" name="price" step="0.01" placeholder="0.00" required>
+        </div>
+      </div>
+
+      <div class="divider-light"></div>
+
+      <!-- submit button -->
+      <button type="submit" class="predict-button">
+        <i class="fa-regular fa-chart-mixed"></i>  Predict score
+      </button>
+    </form>
+
+    <!-- RESULT BLOCK (dynamic) -->
+    {% if prediction %}
+    {% set score = prediction | float %}
+    {% if score >= 4 %}
+      {% set rclass = "good" %}
+      {% set icon = "😊" %}
+      {% set desc = "High satisfaction — customer delighted." %}
+    {% elif score >= 3 %}
+      {% set rclass = "mid" %}
+      {% set icon = "😐" %}
+      {% set desc = "Moderate — some improvement needed." %}
+    {% else %}
+      {% set rclass = "bad" %}
+      {% set icon = "😞" %}
+      {% set desc = "Low satisfaction — urgent attention." %}
+    {% endif %}
+
+    <div class="result-chip {{rclass}}">
+      <div class="chip-icon">{{icon}}</div>
+      <div class="chip-content">
+        <div class="chip-label">predicted CSAT</div>
+        <div class="chip-value">{{prediction}}</div>
+        <div class="chip-desc">{{desc}}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- subtle hint (optional) -->
+    <div style="margin-top: 1.2rem; color:#94a3b8; font-size:0.7rem; display: flex; gap:16px;">
+      <span><i class="fa-regular fa-circle-check" style="color:#2563eb;"></i> ANN model · realtime inference</span>
+      <span><i class="fa-regular fa-database"></i> trained on 12k interactions</span>
+    </div>
+
+  </div> <!-- prediction-card -->
+</div> <!-- content -->
+
+<!-- small JS for button loading state -->
+<script>
+  (function() {
+    const form = document.querySelector('form');
+    const btn = document.querySelector('.predict-button');
+    if (form && btn) {
+      form.addEventListener('submit', function(e) {
+        btn.innerHTML = '<i class="fa-regular fa-spinner-third fa-spin"></i> running model...';
+        btn.disabled = true;
+      });
+    }
+
+    // gentle field animation
+    document.querySelectorAll('.input-field input, .input-field select').forEach(field => {
+      field.addEventListener('focus', () => {
+        field.parentElement.style.transform = 'translateY(-1px)';
+        field.parentElement.style.transition = '0.15s';
+      });
+      field.addEventListener('blur', () => {
+        field.parentElement.style.transform = 'translateY(0)';
+      });
+    });
+  })();
+</script>
+<!-- bootstrap (only for grid helpers) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

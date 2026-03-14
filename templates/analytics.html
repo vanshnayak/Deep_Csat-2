@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSAT · analytics lite</title>
+  <!-- fonts + icons (lightweight) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- bootstrap grid only -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <!-- chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f4f7fd;
+      color: #1e293b;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ===== SIDEBAR — clean & minimal with emoji ===== */
+    .sidebar {
+      width: 200px;
+      background: white;
+      border-right: 1px solid #e6edf4;
+      padding: 2rem 1rem;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.02);
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 2rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: #0f172a;
+      color: white;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .logo-text {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.7rem 0.8rem;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #475569;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: 0.15s ease;
+      margin-bottom: 2px;
+    }
+
+    .sidebar a .emoji {
+      font-size: 1.1rem;
+      width: 20px;
+      display: inline-block;
+    }
+
+    .sidebar a:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .sidebar a.active {
+      background: #e8efff;
+      color: #2563eb;
+      font-weight: 600;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .content {
+      flex: 1;
+      padding: 2.2rem 2.5rem;
+      max-width: calc(100% - 200px);
+    }
+
+    .page-header {
+      margin-bottom: 2rem;
+    }
+    .page-header h2 {
+      font-weight: 700;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      margin-bottom: 0.25rem;
+    }
+    .page-header .bread {
+      color: #64748b;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .page-header .bread i {
+      font-size: 0.7rem;
+      color: #2563eb;
+    }
+
+    /* ===== STAT CARDS — soft, border-only ===== */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      background: white;
+      border-radius: 20px;
+      padding: 1.4rem 1.5rem;
+      border: 1px solid #eef2f8;
+      box-shadow: 0 4px 12px -4px rgba(0,34,64,0.04);
+      transition: 0.2s ease;
+    }
+    .metric-card:hover {
+      border-color: #cbd5e1;
+      transform: translateY(-2px);
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 0.5rem;
+    }
+    .metric-label i {
+      color: #2563eb;
+      font-size: 0.65rem;
+    }
+
+    .metric-value {
+      font-size: 2.2rem;
+      font-weight: 700;
+      font-family: 'Inter', monospace;
+      color: #0f172a;
+      line-height: 1.2;
+      margin-bottom: 0.2rem;
+    }
+
+    .metric-footnote {
+      font-size: 0.7rem;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .metric-footnote i {
+      color: #2563eb;
+      font-size: 0.65rem;
+    }
+
+    /* ===== CHART CARDS ===== */
+    .chart-row {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .insight-card {
+      background: white;
+      border-radius: 20px;
+      padding: 1.2rem 1.2rem 1rem;
+      border: 1px solid #eef2f8;
+      box-shadow: 0 4px 12px -4px rgba(0,0,0,0.02);
+    }
+
+    .card-header-custom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .card-header-custom h5 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+    .badge-new {
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 0.6rem;
+      font-weight: 600;
+      padding: 0.2rem 0.8rem;
+      border-radius: 30px;
+      letter-spacing: 0.3px;
+    }
+    .badge-purple {
+      background: #eef4ff;
+      color: #2563eb;
+    }
+
+    .full-width-card {
+      background: white;
+      border-radius: 20px;
+      padding: 1.2rem 1.5rem 1rem;
+      border: 1px solid #eef2f8;
+      box-shadow: 0 4px 12px -4px rgba(0,0,0,0.02);
+      margin-top: 0.2rem;
+    }
+
+    canvas {
+      max-height: 200px;
+      width: 100% !important;
+    }
+    #productChart {
+      max-height: 130px;
+    }
+
+    /* micro animation */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .metric-card, .insight-card, .full-width-card {
+      animation: fadeSlideIn 0.4s ease both;
+    }
+    .metric-card:nth-child(2) { animation-delay: 0.05s; }
+    .metric-card:nth-child(3) { animation-delay: 0.1s; }
+    .insight-card:nth-child(1) { animation-delay: 0.15s; }
+    .insight-card:nth-child(2) { animation-delay: 0.2s; }
+    .full-width-card { animation-delay: 0.25s; }
+
+    /* responsive tweaks */
+    @media (max-width: 1000px) {
+      .sidebar { width: 90px; padding: 1.5rem 0.6rem; }
+      .sidebar a span, .logo-text { display: none; }
+      .logo-area { justify-content: center; }
+      .content { max-width: calc(100% - 90px); padding: 2rem 1.5rem; }
+      .stat-grid { gap: 0.8rem; }
+      .metric-value { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR – with emoji like previous code -->
+<div class="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">📊</div>
+    <span class="logo-text">CSAT Pro</span>
+  </div>
+  <a href="/" class="active">
+    <span class="emoji">🏠</span>
+    <span>Home</span>
+  </a>
+  <a href="/ann">
+    <span class="emoji">🧠</span>
+    <span>ANN Prediction</span>
+  </a>
+  <a href="/analytics">
+    <span class="emoji">📈</span>
+    <span>Analytics</span>
+  </a>
+  <a href="/about">
+    <span class="emoji">ℹ️</span>
+    <span>About</span>
+  </a>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div class="content">
+
+  <!-- header with micro navigation -->
+  <div class="page-header">
+    <div class="bread">
+      <i class="fa-regular fa-sparkles"></i>  analytics / csat intelligence
+    </div>
+    <h2>CSAT · vox populi</h2>
+  </div>
+
+  <!-- STATISTICAL SNAPSHOT (using template vars) -->
+  <div class="stat-grid">
+    <!-- total responses -->
+    <div class="metric-card">
+      <div class="metric-label"><i class="fa-regular fa-message"></i> total responses</div>
+      <div class="metric-value">{{ csat.values.tolist() | sum }}</div>
+      <div class="metric-footnote"><i class="fa-regular fa-clock"></i> last 30 days</div>
+    </div>
+    <!-- top city avg -->
+    <div class="metric-card">
+      <div class="metric-label"><i class="fa-regular fa-compass"></i> leading city</div>
+      <div class="metric-value">{{ "%.2f" | format(city.values.tolist() | max) }}</div>
+      <div class="metric-footnote"><i class="fa-regular fa-location-dot"></i> {{ city.idxmax() }}</div>
+    </div>
+    <!-- top product avg -->
+    <div class="metric-card">
+      <div class="metric-label"><i class="fa-regular fa-cube"></i> top product</div>
+      <div class="metric-value">{{ "%.2f" | format(product.values.tolist() | max) }}</div>
+      <div class="metric-footnote"><i class="fa-regular fa-tag"></i> {{ product.idxmax() }}</div>
+    </div>
+  </div>
+
+  <!-- TWO CHARTS SIDE BY SIDE (DISTRIBUTION + CITY) -->
+  <div class="chart-row">
+    <!-- csat distribution bar (colored) -->
+    <div class="insight-card">
+      <div class="card-header-custom">
+        <h5><span style="display:inline-block; width:8px; height:8px; background:#2563eb; border-radius: 4px;"></span> score distribution</h5>
+        <span class="badge-new">frequency</span>
+      </div>
+      <canvas id="csatChart"></canvas>
+    </div>
+    <!-- city csat -->
+    <div class="insight-card">
+      <div class="card-header-custom">
+        <h5><span style="display:inline-block; width:8px; height:8px; background:#10b981; border-radius: 4px;"></span> city average</h5>
+        <span class="badge-new badge-purple">top metros</span>
+      </div>
+      <canvas id="cityChart"></canvas>
+    </div>
+  </div>
+
+  <!-- FULL WIDTH PRODUCT CHART -->
+  <div class="full-width-card">
+    <div class="card-header-custom">
+      <h5><span style="display:inline-block; width:8px; height:8px; background:#f59e0b; border-radius: 4px;"></span> product category · avg CSAT</h5>
+      <span class="badge-new">category breakdown</span>
+    </div>
+    <canvas id="productChart"></canvas>
+  </div>
+</div>
+
+<!-- scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  (function() {
+    // set global chart theme to match light ui
+    Chart.defaults.color = '#475569';
+    Chart.defaults.borderColor = '#e2e8f0';
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.weight = '500';
+
+    const tooltipOptions = {
+      backgroundColor: '#ffffff',
+      titleColor: '#0f172a',
+      bodyColor: '#334155',
+      borderColor: '#cbd5e1',
+      borderWidth: 1,
+      padding: 8,
+      cornerRadius: 8,
+      displayColors: true,
+      boxPadding: 3
+    };
+
+    const gridConfig = {
+      color: '#e6edf5',
+      drawBorder: false,
+      lineWidth: 0.8,
+    };
+
+    // ---------- DATA FROM FLASK (JINJA) ----------
+    const csatLabels = {{ csat.index.tolist() | tojson }};
+    const csatValues = {{ csat.values.tolist() | tojson }};
+
+    const cityLabels = {{ city.index.tolist() | tojson }};
+    const cityValues = {{ city.values.tolist() | tojson }};
+
+    const productLabels = {{ product.index.tolist() | tojson }};
+    const productValues = {{ product.values.tolist() | tojson }};
+
+    // 1) CSAT DISTRIBUTION BAR
+    new Chart(document.getElementById('csatChart'), {
+      type: 'bar',
+      data: {
+        labels: csatLabels,
+        datasets: [{
+          label: 'responses',
+          data: csatValues,
+          backgroundColor: [
+            '#3b82f6',
+            '#60a5fa',
+            '#93c5fd',
+            '#bfdbfe',
+            '#dbeafe',
+          ],
+          borderRadius: 6,
+          borderSkipped: false,
+          barPercentage: 0.6,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: tooltipOptions
+        },
+        scales: {
+          x: { grid: gridConfig, ticks: { color: '#64748b' } },
+          y: { grid: gridConfig, ticks: { color: '#64748b', stepSize: 5 } }
+        },
+        animation: { duration: 700, easing: 'easeOutQuart' }
+      }
+    });
+
+    // 2) CITY CHART
+    new Chart(document.getElementById('cityChart'), {
+      type: 'bar',
+      data: {
+        labels: cityLabels,
+        datasets: [{
+          label: 'avg CSAT',
+          data: cityValues,
+          backgroundColor: 'rgba(16,185,129,0.2)',
+          borderColor: '#10b981',
+          borderWidth: 2,
+          borderRadius: 6,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: tooltipOptions
+        },
+        scales: {
+          x: { grid: gridConfig, ticks: { color: '#64748b', maxRotation: 30 } },
+          y: { grid: gridConfig, ticks: { color: '#64748b', stepSize: 0.5 }, min: 0, max: 5 }
+        },
+        animation: { duration: 700, easing: 'easeOutQuart', delay: 80 }
+      }
+    });
+
+    // 3) PRODUCT CHART
+    new Chart(document.getElementById('productChart'), {
+      type: 'bar',
+      data: {
+        labels: productLabels,
+        datasets: [{
+          label: 'avg CSAT',
+          data: productValues,
+          backgroundColor: 'rgba(245,158,11,0.2)',
+          borderColor: '#f59e0b',
+          borderWidth: 2,
+          borderRadius: 6,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: tooltipOptions
+        },
+        scales: {
+          x: { grid: gridConfig, ticks: { color: '#64748b' } },
+          y: { grid: gridConfig, ticks: { color: '#64748b', stepSize: 0.5 }, min: 0, max: 5 }
+        },
+        animation: { duration: 700, easing: 'easeOutQuart', delay: 120 }
+      }
+    });
+  })();
+</script>
+
+<!-- subtle fixes -->
+<style>
+  .content { overflow-x: hidden; }
+  canvas { display: block; width: 100%; height: auto; }
+  .metric-label i, .metric-footnote i { opacity: 0.7; }
+</style>
+
+</body>
+</html>
